@@ -19,7 +19,7 @@ function rgb888to565(color: { r: number; g: number; b: number }) {
   return { r, g, b };
 }
 
-function convertPaint(paint: Paint) {
+async function convertPaint(paint: Paint) {
   // Convert solid colors
   if (paint.type === "SOLID") {
     const color = rgb888to565(paint.color);
@@ -46,6 +46,22 @@ function convertPaint(paint: Paint) {
       ...paint,
       gradientStops: convertedColorStops,
     };
+  } else if (paint.type === "IMAGE" && paint.imageHash) {
+    const image = figma.getImageByHash(paint.imageHash);
+    if (!image) return;
+
+    const bytes = await image.getBytesAsync();
+
+    figma.showUI(__html__, { visible: false });
+    figma.ui.postMessage(bytes);
+
+    const newBytes: Uint8Array = await new Promise((res) => {
+      figma.ui.onmessage = (value) => res(value);
+    });
+
+    const newPaint = JSON.parse(JSON.stringify(paint));
+    newPaint.imageHash = figma.createImage(newBytes).hash;
+    return newPaint;
   }
 }
 
@@ -53,7 +69,7 @@ function convertPaint(paint: Paint) {
 if (figma.editorType === "figma") {
   figma.showUI(__html__, { themeColors: true, height: 320, width: 420 });
 
-  figma.ui.onmessage = (message) => {
+  figma.ui.onmessage = async (message) => {
     if (message == "convert-colors") {
       console.log("Converting colors");
 
@@ -61,9 +77,11 @@ if (figma.editorType === "figma") {
         if ("fills" in node && typeof node.fills == "object") {
           const fills = JSON.parse(JSON.stringify(node.fills));
 
-          const convertedFills = fills.map((fill: Paint) => {
-            return convertPaint(fill);
-          });
+          const convertedFills = await Promise.all(
+            fills.map(async (fill: Paint) => {
+              return convertPaint(fill);
+            })
+          );
 
           node.fills = convertedFills;
           console.log("Converted fills");
@@ -71,9 +89,11 @@ if (figma.editorType === "figma") {
         if ("strokes" in node && typeof node.strokes == "object") {
           const strokes = JSON.parse(JSON.stringify(node.strokes));
 
-          const convertedStrokes = strokes.map((stroke: Paint) => {
-            return convertPaint(stroke);
-          });
+          const convertedStrokes = await Promise.all(
+            strokes.map(async (stroke: Paint) => {
+              return convertPaint(stroke);
+            })
+          );
 
           node.strokes = convertedStrokes;
           console.log("Converted strokes");
@@ -81,35 +101,29 @@ if (figma.editorType === "figma") {
         console.log("Converted colors");
       }
     } else if (message == "convert-as-image") {
-      console.log("Converting as an image");
-      let bounding = {
-        t: 0,
-        r: 0,
-        b: 0,
-        l: 0,
-      };
-
-      for (const node of figma.currentPage.selection) {
-        if (!node.absoluteBoundingBox) return;
-        const { width, height, x, y } = node.absoluteBoundingBox;
-        bounding = {
-          t: Math.min(bounding.t, y),
-          r: Math.max(bounding.r, width + x),
-          b: Math.max(bounding.b, height + y),
-          l: Math.min(bounding.l, x),
-        };
-      }
-
-      const frame = figma.createFrame();
-      frame.x = bounding.l;
-      frame.y = bounding.t;
-      frame.resize(bounding.r - bounding.l, bounding.b - bounding.t);
+      //   console.log("Converting as an image");
+      //   let bounding = {
+      //     t: 0,
+      //     r: 0,
+      //     b: 0,
+      //     l: 0,
+      //   };
+      //   for (const node of figma.currentPage.selection) {
+      //     if (!node.absoluteBoundingBox) return;
+      //     const { width, height, x, y } = node.absoluteBoundingBox;
+      //     bounding = {
+      //       t: Math.min(bounding.t, y),
+      //       r: Math.max(bounding.r, width + x),
+      //       b: Math.max(bounding.b, height + y),
+      //       l: Math.min(bounding.l, x),
+      //     };
+      //   }
+      //   const frame = figma.createFrame();
+      //   frame.x = bounding.l;
+      //   frame.y = bounding.t;
+      //   frame.resize(bounding.r - bounding.l, bounding.b - bounding.t);
     }
   };
-
-  // for (const node of figma.currentPage.selection) {
-
-  // }
 }
 
 // Runs this code if the plugin is run in FigJam

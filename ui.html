@@ -26,6 +26,74 @@
     >
   </body>
   <script>
+    window.onmessage = async (event) => {
+      const bytes = event.data.pluginMessage;
+
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      async function decode(canvas, ctx, bytes) {
+        const url = URL.createObjectURL(new Blob([bytes]));
+        const image = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject();
+          img.src = url;
+        });
+        canvas.width = image.width;
+        canvas.height = image.height;
+        ctx.drawImage(image, 0, 0);
+        const imageData = ctx.getImageData(0, 0, image.width, image.height);
+        return imageData;
+      }
+
+      const imageData = await decode(canvas, ctx, bytes);
+      const pixels = imageData.data;
+
+      // I ran into issues trying to put this in a utility file and importing it, so starting out just copying it over
+      function rgb888to565(color) {
+        let { r, g, b } = color;
+        r = Math.round(r * 255);
+        r = Math.round((r / 255) * 31);
+        r = r / 31;
+        g = Math.round(g * 255);
+        g = Math.round((g / 255) * 31);
+        g = g / 31;
+        b = Math.round(b * 255);
+        b = Math.round((b / 255) * 31);
+        b = b / 31;
+        return { r, g, b };
+      }
+
+      for (let i = 0; i < pixels.length; i += 4) {
+        const color = rgb888to565({
+          r: pixels[i] / 255,
+          g: pixels[i + 1] / 255,
+          b: pixels[i + 2] / 255,
+        });
+
+        pixels[i] = color.r * 255;
+        pixels[i + 1] = color.g * 255;
+        pixels[i + 2] = color.b * 255;
+      }
+
+      async function encode(canvas, ctx, imageData) {
+        ctx.putImageData(imageData, 0, 0);
+        return await new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(new Uint8Array(reader.result));
+            reader.onerror = () =>
+              reject(new Error("Could not read from blob"));
+            reader.readAsArrayBuffer(blob);
+          });
+        });
+      }
+
+      const newBytes = await encode(canvas, ctx, imageData);
+      parent.postMessage({ pluginMessage: newBytes }, "*");
+    };
+
     const colorsButton = document.getElementById("colors");
     const imageButton = document.getElementById("image");
 
