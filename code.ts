@@ -3,6 +3,52 @@
 // You can access browser APIs in the <script> tag inside "ui.html" which has a
 // full browser environment (See https://www.figma.com/plugin-docs/how-plugins-run).
 
+function rgb888to565(color: { r: number; g: number; b: number }) {
+  let { r, g, b } = color;
+
+  r = Math.round(r * 255);
+  r = Math.round((r / 255) * 31);
+  r = r / 31;
+  g = Math.round(g * 255);
+  g = Math.round((g / 255) * 31);
+  g = g / 31;
+  b = Math.round(b * 255);
+  b = Math.round((b / 255) * 31);
+  b = b / 31;
+
+  return { r, g, b };
+}
+
+function convertPaint(paint: Paint) {
+  // Convert solid colors
+  if (paint.type === "SOLID") {
+    const color = rgb888to565(paint.color);
+
+    return {
+      ...paint,
+      color,
+    };
+    // Convert gradient stops
+  } else if (
+    paint.type === "GRADIENT_ANGULAR" ||
+    paint.type === "GRADIENT_DIAMOND" ||
+    paint.type === "GRADIENT_LINEAR" ||
+    paint.type === "GRADIENT_RADIAL"
+  ) {
+    const colorStops = JSON.parse(JSON.stringify(paint.gradientStops));
+
+    const convertedColorStops = colorStops.map((stop: ColorStop) => {
+      const color = rgb888to565(stop.color);
+      return color;
+    });
+
+    return {
+      ...paint,
+      gradientStops: convertedColorStops,
+    };
+  }
+}
+
 // Runs this code if the plugin is run in Figma
 if (figma.editorType === "figma") {
   figma.showUI(__html__, { themeColors: true, height: 320, width: 420 });
@@ -16,26 +62,7 @@ if (figma.editorType === "figma") {
           const fills = JSON.parse(JSON.stringify(node.fills));
 
           const convertedFills = fills.map((fill: Paint) => {
-            if ("color" in fill) {
-              let { r, g, b } = fill.color;
-
-              r = Math.round(r * 255);
-              r = Math.round((r / 255) * 31);
-              r = r / 31;
-              g = Math.round(g * 255);
-              g = Math.round((g / 255) * 31);
-              g = g / 31;
-              b = Math.round(b * 255);
-              b = Math.round((b / 255) * 31);
-              b = b / 31;
-
-              return {
-                ...fill,
-                color: { r, g, b },
-              };
-            } else if ("gradient" in fill) {
-              console.log("Converting gradient");
-            }
+            return convertPaint(fill);
           });
 
           node.fills = convertedFills;
@@ -44,34 +71,39 @@ if (figma.editorType === "figma") {
         if ("strokes" in node && typeof node.strokes == "object") {
           const strokes = JSON.parse(JSON.stringify(node.strokes));
 
-          const convertedFills = strokes.map((stroke: Paint) => {
-            if (!("color" in stroke)) return;
-
-            let { r, g, b } = stroke.color;
-
-            r = Math.round(r * 255);
-            r = Math.round((r / 255) * 31);
-            r = r / 31;
-            g = Math.round(g * 255);
-            g = Math.round((g / 255) * 31);
-            g = g / 31;
-            b = Math.round(b * 255);
-            b = Math.round((b / 255) * 31);
-            b = b / 31;
-
-            return {
-              ...stroke,
-              color: { r, g, b },
-            };
+          const convertedStrokes = strokes.map((stroke: Paint) => {
+            return convertPaint(stroke);
           });
 
-          node.strokes = convertedFills;
+          node.strokes = convertedStrokes;
           console.log("Converted strokes");
         }
         console.log("Converted colors");
       }
     } else if (message == "convert-as-image") {
       console.log("Converting as an image");
+      let bounding = {
+        t: 0,
+        r: 0,
+        b: 0,
+        l: 0,
+      };
+
+      for (const node of figma.currentPage.selection) {
+        if (!node.absoluteBoundingBox) return;
+        const { width, height, x, y } = node.absoluteBoundingBox;
+        bounding = {
+          t: Math.min(bounding.t, y),
+          r: Math.max(bounding.r, width + x),
+          b: Math.max(bounding.b, height + y),
+          l: Math.min(bounding.l, x),
+        };
+      }
+
+      const frame = figma.createFrame();
+      frame.x = bounding.l;
+      frame.y = bounding.t;
+      frame.resize(bounding.r - bounding.l, bounding.b - bounding.t);
     }
   };
 
