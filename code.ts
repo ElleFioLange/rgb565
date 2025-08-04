@@ -5,7 +5,75 @@
 
 // Runs this code if the plugin is run in Figma
 if (figma.editorType === "figma") {
-  figma.showUI(__html__, { themeColors: true, height: 320, width: 400 });
+  figma.showUI(__html__, { themeColors: true, height: 320, width: 420 });
+
+  figma.ui.onmessage = (message) => {
+    if (message == "convert-colors") {
+      console.log("Converting colors");
+
+      for (const node of figma.currentPage.selection) {
+        if ("fills" in node && typeof node.fills == "object") {
+          const fills = JSON.parse(JSON.stringify(node.fills));
+
+          const convertedFills = fills.map((fill: Paint) => {
+            if ("color" in fill) {
+              let { r, g, b } = fill.color;
+
+              r = Math.round(r * 255);
+              r = Math.round((r / 255) * 31);
+              r = r / 31;
+              g = Math.round(g * 255);
+              g = Math.round((g / 255) * 31);
+              g = g / 31;
+              b = Math.round(b * 255);
+              b = Math.round((b / 255) * 31);
+              b = b / 31;
+
+              return {
+                ...fill,
+                color: { r, g, b },
+              };
+            } else if ("gradient" in fill) {
+              console.log("Converting gradient");
+            }
+          });
+
+          node.fills = convertedFills;
+          console.log("Converted fills");
+        }
+        if ("strokes" in node && typeof node.strokes == "object") {
+          const strokes = JSON.parse(JSON.stringify(node.strokes));
+
+          const convertedFills = strokes.map((stroke: Paint) => {
+            if (!("color" in stroke)) return;
+
+            let { r, g, b } = stroke.color;
+
+            r = Math.round(r * 255);
+            r = Math.round((r / 255) * 31);
+            r = r / 31;
+            g = Math.round(g * 255);
+            g = Math.round((g / 255) * 31);
+            g = g / 31;
+            b = Math.round(b * 255);
+            b = Math.round((b / 255) * 31);
+            b = b / 31;
+
+            return {
+              ...stroke,
+              color: { r, g, b },
+            };
+          });
+
+          node.strokes = convertedFills;
+          console.log("Converted strokes");
+        }
+        console.log("Converted colors");
+      }
+    } else if (message == "convert-as-image") {
+      console.log("Converting as an image");
+    }
+  };
 
   // for (const node of figma.currentPage.selection) {
 

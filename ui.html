@@ -14,13 +14,15 @@
     </p>
     <button id="colors">Convert colors</button>
     <span
-      >Use this if there are no gradients.<br />It will convert all colors in
-      the selected object(s) to RGB565.</span
+      >Use this if there are only simple, solid colors.<br />It will convert all
+      colors in the selected object(s) to RGB565.<br />Use this to get a sense
+      of how colors transform, NOT to see how a final version will look.</span
     >
     <button id="image">Convert as image</button>
     <span
-      >Use this if the objects have gradients. <br />It will render the selected
-      object(s) to a PNG image and then convert the colors in the image.</span
+      >Use this if the objects have gradients, drop shadows, images, or
+      non-default blending modes. <br />It will render the selected object(s) to
+      a PNG image and then convert the colors in the image.</span
     >
   </body>
   <script>
@@ -28,11 +30,11 @@
     const imageButton = document.getElementById("image");
 
     const colorsHandler = () => {
-      parent.postMessage({ pluginMessage: "convert-colors" });
+      parent.postMessage({ pluginMessage: "convert-colors" }, "*");
     };
 
     const imageHandler = () => {
-      parent.postMessage({ pluginMessage: "convert-as-image" });
+      parent.postMessage({ pluginMessage: "convert-as-image" }, "*");
     };
 
     colorsButton.addEventListener("click", colorsHandler);
@@ -55,6 +57,10 @@
     h1 {
       font-size: larger;
       margin-bottom: 0.25rem;
+    }
+
+    p {
+      font-size: 0.9rem;
     }
 
     a {
