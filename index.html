@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>RGB 565 Converter</title>
+  </head>
+  <body>
+    <h1>RGB 565 Converter</h1>
+    <p>
+      This plugin converts colors from RGB888 to RGB565. For more info read
+      <a href="https://rgbcolorpicker.com/565">here</a>.
+    </p>
+    <button id="colors">Convert colors</button>
+    <span
+      >Use this if there are no gradients. It will convert all colors in the
+      selected object(s) to RGB565.</span
+    >
+    <button id="image">Convert as image</button>
+    <span
+      >Use this if the objects have gradients. It will render the selected
+      object(s) to a PNG image and then convert the colors in the image.</span
+    >
+  </body>
+  <script>
+    const colorsButton = document.getElementById("colors");
+    const imageButton = document.getElementById("image");
+
+    const colorsHandler = () => {
+      parent.postMessage({ pluginMessage: "convert-colors" });
+    };
+
+    const imageHandler = () => {
+      parent.postMessage({ pluginMessage: "convert-as-image" });
+    };
+
+    colorsButton.addEventListener("click", colorsHandler);
+    imageButton.addEventListener("click", imageHandler);
+  </script>
+  <style>
+    body {
+      display: flex;
+      gap: 8px;
+      height: 480px;
+      width: 720px;
+      background: var(--figma-color-bg);
+      color: var(--figma-color-text);
+    }
+
+    h1 {
+      font-size: larger;
+    }
+
+    a {
+      color: var(--figma-color-text);
+    }
+
+    button {
+      border: var(--figma-color-text);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 128px;
+    }
+
+    span {
+      font-size: small;
+    }
+  </style>
+</html>

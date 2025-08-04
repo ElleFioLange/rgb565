@@ -4,28 +4,16 @@
 // full browser environment (See https://www.figma.com/plugin-docs/how-plugins-run).
 
 // Runs this code if the plugin is run in Figma
-if (figma.editorType === 'figma') {
-  // This plugin creates rectangles on the screen.
-  const numberOfRectangles = 5;
+if (figma.editorType === "figma") {
+  figma.showUI(__html__, { themeColors: true });
 
-  const nodes: SceneNode[] = [];
-  for (let i = 0; i < numberOfRectangles; i++) {
-    const rect = figma.createRectangle();
-    rect.x = i * 150;
-    rect.fills = [{ type: 'SOLID', color: { r: 1, g: 0.5, b: 0 } }];
-    figma.currentPage.appendChild(rect);
-    nodes.push(rect);
-  }
-  figma.currentPage.selection = nodes;
-  figma.viewport.scrollAndZoomIntoView(nodes);
+  // for (const node of figma.currentPage.selection) {
 
-  // Make sure to close the plugin when you're done. Otherwise the plugin will
-  // keep running, which shows the cancel button at the bottom of the screen.
-  figma.closePlugin();
+  // }
 }
 
 // Runs this code if the plugin is run in FigJam
-if (figma.editorType === 'figjam') {
+if (figma.editorType === "figjam") {
   // This plugin creates shapes and connectors on the screen.
   const numberOfShapes = 5;
 
@@ -33,9 +21,9 @@ if (figma.editorType === 'figjam') {
   for (let i = 0; i < numberOfShapes; i++) {
     const shape = figma.createShapeWithText();
     // You can set shapeType to one of: 'SQUARE' | 'ELLIPSE' | 'ROUNDED_RECTANGLE' | 'DIAMOND' | 'TRIANGLE_UP' | 'TRIANGLE_DOWN' | 'PARALLELOGRAM_RIGHT' | 'PARALLELOGRAM_LEFT'
-    shape.shapeType = 'ROUNDED_RECTANGLE';
+    shape.shapeType = "ROUNDED_RECTANGLE";
     shape.x = i * (shape.width + 200);
-    shape.fills = [{ type: 'SOLID', color: { r: 1, g: 0.5, b: 0 } }];
+    shape.fills = [{ type: "SOLID", color: { r: 1, g: 0.5, b: 0 } }];
     figma.currentPage.appendChild(shape);
     nodes.push(shape);
   }
@@ -46,12 +34,12 @@ if (figma.editorType === 'figjam') {
 
     connector.connectorStart = {
       endpointNodeId: nodes[i].id,
-      magnet: 'AUTO',
+      magnet: "AUTO",
     };
 
     connector.connectorEnd = {
       endpointNodeId: nodes[i + 1].id,
-      magnet: 'AUTO',
+      magnet: "AUTO",
     };
   }
 
@@ -64,7 +52,7 @@ if (figma.editorType === 'figjam') {
 }
 
 // Runs this code if the plugin is run in Slides
-if (figma.editorType === 'slides') {
+if (figma.editorType === "slides") {
   // This plugin creates slides and puts the user in grid view.
   const numberOfSlides = 5;
 
@@ -74,7 +62,7 @@ if (figma.editorType === 'slides') {
     nodes.push(slide);
   }
 
-  figma.viewport.slidesView = 'grid';
+  figma.viewport.slidesView = "grid";
   figma.currentPage.selection = nodes;
 
   // Make sure to close the plugin when you're done. Otherwise the plugin will
