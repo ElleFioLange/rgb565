@@ -5,7 +5,7 @@
 
 // Runs this code if the plugin is run in Figma
 if (figma.editorType === "figma") {
-  figma.showUI(__html__, { themeColors: true });
+  figma.showUI(__html__, { themeColors: true, height: 320, width: 400 });
 
   // for (const node of figma.currentPage.selection) {
 

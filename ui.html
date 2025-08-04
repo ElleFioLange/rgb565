@@ -9,17 +9,17 @@
   <body>
     <h1>RGB 565 Converter</h1>
     <p>
-      This plugin converts colors from RGB888 to RGB565. For more info read
-      <a href="https://rgbcolorpicker.com/565">here</a>.
+      This plugin converts colors from RGB888 to RGB565.<br />For more info read
+      <a target="_blank" href="https://rgbcolorpicker.com/565">here</a>.
     </p>
     <button id="colors">Convert colors</button>
     <span
-      >Use this if there are no gradients. It will convert all colors in the
-      selected object(s) to RGB565.</span
+      >Use this if there are no gradients.<br />It will convert all colors in
+      the selected object(s) to RGB565.</span
     >
     <button id="image">Convert as image</button>
     <span
-      >Use this if the objects have gradients. It will render the selected
+      >Use this if the objects have gradients. <br />It will render the selected
       object(s) to a PNG image and then convert the colors in the image.</span
     >
   </body>
@@ -39,17 +39,22 @@
     imageButton.addEventListener("click", imageHandler);
   </script>
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
-      display: flex;
-      gap: 8px;
-      height: 480px;
-      width: 720px;
       background: var(--figma-color-bg);
       color: var(--figma-color-text);
+      font-family: sans-serif;
+      padding: 1rem;
     }
 
     h1 {
       font-size: larger;
+      margin-bottom: 0.25rem;
     }
 
     a {
@@ -57,17 +62,31 @@
     }
 
     button {
-      border: var(--figma-color-text);
+      border: var(--figma-color-text) 1px solid;
       border-radius: 6px;
       padding: 8px;
       display: flex;
       justify-content: center;
       align-items: center;
       width: 128px;
+      transition: background ease-out 0.25s;
+      cursor: pointer;
+      margin: 1rem 0 0.2rem 0;
+    }
+
+    button:hover {
+      background: #c4e0f5;
     }
 
     span {
+      margin-top: 0.5rem;
       font-size: small;
+      opacity: 0.65;
+      width: 360px;
+      overflow: hidden;
+      display: block;
+      /* overflow-wrap: normal; */
+      /* line-height: 32px; */
     }
   </style>
 </html>
