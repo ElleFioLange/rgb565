@@ -22,7 +22,7 @@ function rgb888to565(color: { r: number; g: number; b: number }) {
   b = Math.round((b / 255) * 31);
   b = b / 31;
 
-  return { r, g, b };
+  return { r, g, b, a: 1 };
 }
 
 async function convertImageData(bytes: Uint8Array) {
@@ -59,7 +59,7 @@ async function convertPaint(paint: Paint) {
 
     const convertedColorStops = colorStops.map((stop: ColorStop) => {
       const color = rgb888to565(stop.color);
-      return color;
+      return { ...stop, color };
     });
 
     return {
