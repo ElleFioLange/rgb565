@@ -113,26 +113,35 @@ async function handleUIMessage(message: string) {
   } else if (message == "convert-as-image") {
     console.log("Converting as an image");
 
-    let bounding = {
-      t: 0,
-      r: 0,
-      b: 0,
-      l: 0,
-    };
-
     const frame = figma.createFrame();
     const clones = figma.currentPage.selection.map((node) => node.clone());
+
+    let bounding = null;
 
     for (const node of clones) {
       if (!node.absoluteBoundingBox) return;
       const { width, height, x, y } = node.absoluteBoundingBox;
-      bounding = {
-        t: Math.min(bounding.t, y),
-        r: Math.max(bounding.r, width + x),
-        b: Math.max(bounding.b, height + y),
-        l: Math.min(bounding.l, x),
-      };
+      if (bounding == null) {
+        bounding = {
+          t: y,
+          r: width + x,
+          b: height + y,
+          l: x,
+        };
+      } else {
+        bounding = {
+          t: Math.min(bounding.t, y),
+          r: Math.max(bounding.r, width + x),
+          b: Math.max(bounding.b, height + y),
+          l: Math.min(bounding.l, x),
+        };
+      }
     }
+
+    if (bounding == null)
+      throw new Error(
+        "Unable to get bounding coordinates for the selected objects"
+      );
 
     frame.x = bounding.l;
     frame.y = bounding.t;
