@@ -16,8 +16,8 @@ function rgb888to565(color: { r: number; g: number; b: number }) {
   r = Math.round((r / 255) * 31);
   r = r / 31;
   g = Math.round(g * 255);
-  g = Math.round((g / 255) * 31);
-  g = g / 31;
+  g = Math.round((g / 255) * 63);
+  g = g / 63;
   b = Math.round(b * 255);
   b = Math.round((b / 255) * 31);
   b = b / 31;
