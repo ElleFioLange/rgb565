@@ -1,40 +1,27 @@
-Below are the steps to get your plugin running. You can also find instructions at:
+# RGB 565
 
-  https://www.figma.com/plugin-docs/plugin-quickstart-guide/
+This plugin will convert your objects and images from RGB888 to RGB565 in order to test how colors and gradients will look when designing for memory-constrained devices.
 
-This plugin template uses Typescript and NPM, two standard tools in creating JavaScript applications.
+The conversion follows this formula:
 
-First, download Node.js which comes with NPM. This will allow you to install TypeScript and other
-libraries. You can find the download link here:
+```
+function rgb888to565(color: { r: number; g: number; b: number }) {
+  let { r, g, b } = color;
 
-  https://nodejs.org/en/download/
+  r = Math.round(r * 255);
+  r = Math.round((r / 255) * 31);
+  r = r / 31;
+  g = Math.round(g * 255);
+  g = Math.round((g / 255) * 63);
+  g = g / 63;
+  b = Math.round(b * 255);
+  b = Math.round((b / 255) * 31);
+  b = b / 31;
 
-Next, install TypeScript using the command:
+  return { r, g, b, a: 1 };
+}
+```
 
-  npm install -g typescript
+The plugin has features for converting colors directly as well as for converting objects as an image.
 
-Finally, in the directory of your plugin, get the latest type definitions for the plugin API by running:
-
-  npm install --save-dev @figma/plugin-typings
-
-If you are familiar with JavaScript, TypeScript will look very familiar. In fact, valid JavaScript code
-is already valid Typescript code.
-
-TypeScript adds type annotations to variables. This allows code editors such as Visual Studio Code
-to provide information about the Figma API while you are writing code, as well as help catch bugs
-you previously didn't notice.
-
-For more information, visit https://www.typescriptlang.org/
-
-Using TypeScript requires a compiler to convert TypeScript (code.ts) into JavaScript (code.js)
-for the browser to run.
-
-We recommend writing TypeScript code using Visual Studio code:
-
-1. Download Visual Studio Code if you haven't already: https://code.visualstudio.com/.
-2. Open this directory in Visual Studio Code.
-3. Compile TypeScript to JavaScript: Run the "Terminal > Run Build Task..." menu item,
-    then select "npm: watch". You will have to do this again every time
-    you reopen Visual Studio Code.
-
-That's it! Visual Studio Code will regenerate the JavaScript file every time you save.
+Using "convert as image" is recommended for testing anything with gradients or drop shadows.
